@@ -3,6 +3,7 @@ package duration
 import (
 	"encoding/json"
 	"errors"
+	"math"
 	"reflect"
 	"testing"
 	"time"
@@ -404,5 +405,20 @@ func TestDuration_UnmarshalText(t *testing.T) {
 	}
 	if !reflect.DeepEqual(dur, *expected) {
 		t.Errorf("Text Unmarshal ptr got = %s, want %s", &dur, expected)
+	}
+}
+
+func TestFromTimeDurationMinInt64(t *testing.T) {
+	d := time.Duration(math.MinInt64)
+	got := Format(d)
+	if want := "-P292Y5M2W5DT21H47M16.854775808S"; got != want {
+		t.Fatalf("Format(MinInt64) = %q, want %q", got, want)
+	}
+	parsed, err := Parse(got)
+	if err != nil {
+		t.Fatalf("Parse(%q): %v", got, err)
+	}
+	if back := parsed.ToTimeDuration(); back != d {
+		t.Fatalf("round trip = %v, want %v", back, d)
 	}
 }

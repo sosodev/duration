@@ -162,8 +162,16 @@ func FromTimeDuration(d time.Duration) *Duration {
 		return duration
 	}
 
+	// math.MinInt64 has no positive counterpart, so negating it would overflow.
+	// Work with MaxInt64 and add the missing nanosecond back at the end.
+	minInt64 := false
 	if d < 0 {
-		d = -d
+		if d == math.MinInt64 {
+			d = math.MaxInt64
+			minInt64 = true
+		} else {
+			d = -d
+		}
 		duration.Negative = true
 	}
 
@@ -190,6 +198,9 @@ func FromTimeDuration(d time.Duration) *Duration {
 	if d.Minutes() >= 1 {
 		duration.Minutes = math.Floor(d.Minutes())
 		d -= time.Duration(duration.Minutes) * nsPerMinute
+	}
+	if minInt64 {
+		d++
 	}
 	duration.Seconds = d.Seconds()
 
